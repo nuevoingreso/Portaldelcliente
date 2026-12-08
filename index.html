@@ -191,29 +191,7 @@ ol.steps a{color:var(--pr);font-weight:700}
   <button class="sec" id="rs" onclick="reenviar()">Volver a enviar código</button>
 </section>
 
-<section id="claveAdmin" class="card narrow hidden">
-  <h2>Verificación administrativa</h2>
-  <p>El código fue validado. Ahora escribe la clave configurada en la tabla Empresa.</p>
-  <div class="pw">
-    <input id="claveAdminInput" type="password" placeholder="Clave administrativa" autocomplete="current-password">
-    <button type="button" class="eye" id="eyeAdmin" onclick="verClave()" aria-label="Mostrar clave" aria-pressed="false"></button>
-  </div>
-  <div id="eAdmin" class="err" role="alert"></div>
-  <button class="btn" id="bAdmin" onclick="validarClaveAdmin()">Validar clave</button>
-  <button class="sec" onclick="salir()">Cancelar</button>
-</section>
-
-<section id="adminPanel" class="card narrow hidden">
-  <h2>Panel de administración</h2>
-  <p>Selecciona un cliente para consultar su portal y sus préstamos.</p>
-  <input id="buscarAdmin" type="text" placeholder="Buscar por nombre o código" oninput="filtrarClientesAdmin()">
-  <div id="listaClientesAdmin" style="margin-top:12px"></div>
-  <div id="eListaAdmin" class="err" role="alert"></div>
-  <button class="sec" onclick="salir()">Cerrar sesión administrativa</button>
-</section>
-
 <section id="c" class="hidden">
-  <button id="volverAdmin" class="link hidden" onclick="volverPanelAdmin()">← Volver al panel de administración</button>
   <div class="hbar">
     <div class="hello"><h1><span id="se"></span> <span id="sg"></span></h1></div>
   </div>
@@ -236,7 +214,7 @@ ol.steps a{color:var(--pr);font-weight:700}
 var API_URL="https://script.google.com/macros/s/AKfycbyMe0uaK3EgMtSfxsWPFK2mnqc82nePQ4XMpCYMZxEFIdThtNISq-WOyEFxAv6PYW7XDQ/exec";
 function GS(){
   var s=function(){},f=function(){},o={withSuccessHandler:function(x){s=x;return o},withFailureHandler:function(x){f=x;return o}};
-  ["enviarCodigo","verificarCodigo","verificarClaveAdmin","listarClientesAdmin","seleccionarClienteAdmin","misPrestamos","misAbonos"].forEach(function(n){
+  ["enviarCodigo","verificarCodigo","misPrestamos","misAbonos"].forEach(function(n){
     o[n]=function(){
       var a=[].slice.call(arguments);
       if(typeof google!=="undefined"&&google.script&&google.script.run){var g=google.script.run.withSuccessHandler(s).withFailureHandler(f);g[n].apply(g,a)}
@@ -245,11 +223,11 @@ function GS(){
   });
   return o;
 }
-var WA="",token="",tokenAdmin="",challengeAdmin="",EMAIL="",EXP=0,REFS=[],AB={},CLIENTES_ADMIN=[],tV=0,tR=0,tm=null,tl=null,KEY="pc_sesion",HORAS_SESION=0;
+var WA="",token="",EMAIL="",EXP=0,REFS=[],AB={},tV=0,tR=0,tm=null,tl=null,KEY="pc_sesion",HORAS_SESION=0;
 var OJO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var OJO_OFF='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function $(i){return document.getElementById(i)}
-function ver(id){["a","b","c","claveAdmin","adminPanel"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});document.body.classList.toggle("login",id!=="c") }
+function ver(id){["a","b","c"].forEach(function(x){$(x).classList.toggle("hidden",x!==id)});document.body.classList.toggle("login",id!=="c") }
 function saludo(n){var h=new Date().getHours(),a=h>=5&&h<12?["Buenos días","🌅"]:(h<19?["Buenas tardes","☀️"]:["Buenas noches","🌙"]);return [n?a[0]+", "+n:a[0],a[1]]}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function sget(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
@@ -293,15 +271,6 @@ function reenviar(){
     $("cd").value="";cuenta();
   }).withFailureHandler(function(){$("e2").textContent="No se pudo enviar. Intenta de nuevo.";tick()}).enviarCodigo(EMAIL);
 }
-function verClave(){
-  var i=$("claveAdminInput"),mostrar=i.type==="password",b=$("eyeAdmin");
-  i.type=mostrar?"text":"password";b.innerHTML=mostrar?OJO_OFF:OJO;
-  b.setAttribute("aria-pressed",mostrar?"true":"false");b.setAttribute("aria-label",mostrar?"Ocultar clave":"Mostrar clave");i.focus();
-}
-function resetOjo(){
-  $("claveAdminInput").type="password";$("eyeAdmin").innerHTML=OJO;
-  $("eyeAdmin").setAttribute("aria-pressed","false");$("eyeAdmin").setAttribute("aria-label","Mostrar clave");
-}
 function verificar(){
   HORAS_SESION=parseInt(document.querySelector("input[name=ses]:checked").value,10);
   $("b2").disabled=true;$("b2").textContent="Verificando...";
@@ -309,56 +278,14 @@ function verificar(){
     $("b2").textContent="Entrar";tick();
     if(!r.ok){$("e2").textContent="Código incorrecto o vencido.";return}
     clearInterval(tm);$("e2").textContent="";
-    if(r.necesitaClave){challengeAdmin=r.challenge;$("claveAdminInput").value="";resetOjo();$("eAdmin").textContent="";ver("claveAdmin");$("claveAdminInput").focus();return;}
-    token=r.token;EXP=r.exp;tokenAdmin="";
-    sset(HORAS_SESION>0?{t:r.token,x:r.exp,admin:false}:null);ver("c");cargar();
+    token=r.token;EXP=r.exp;
+    sset(HORAS_SESION>0?{t:r.token,x:r.exp}:null);ver("c");cargar();
   }).withFailureHandler(function(){
     $("b2").textContent="Entrar";tick();$("e2").textContent="Error. Intenta de nuevo.";
   }).verificarCodigo(EMAIL,$("cd").value.trim(),HORAS_SESION);
 }
-function validarClaveAdmin(){
-  var clave=$("claveAdminInput").value;
-  if(!clave){$("eAdmin").textContent="Escribe la clave administrativa.";return;}
-  $("bAdmin").disabled=true;$("bAdmin").textContent="Validando...";
-  GS().withSuccessHandler(function(r){
-    $("bAdmin").disabled=false;$("bAdmin").textContent="Validar clave";
-    if(!r.ok){$("eAdmin").textContent=r.error||"No se pudo validar la clave.";return;}
-    tokenAdmin=r.token;token=tokenAdmin;EXP=r.exp;challengeAdmin="";
-    sset(HORAS_SESION>0?{t:tokenAdmin,x:EXP,admin:true}:null);
-    cargarClientesAdmin();
-  }).withFailureHandler(function(){ $("bAdmin").disabled=false;$("bAdmin").textContent="Validar clave";$("eAdmin").textContent="Error al validar. Intenta de nuevo."; }).verificarClaveAdmin(challengeAdmin,clave,HORAS_SESION);
-}
-function cargarClientesAdmin(){
-  ver("adminPanel");$("listaClientesAdmin").innerHTML="Cargando clientes...";$("eListaAdmin").textContent="";
-  GS().withSuccessHandler(function(r){
-    if(!r.ok){$("listaClientesAdmin").textContent="";$("eListaAdmin").textContent=r.error||"No se pudo cargar la lista.";return;}
-    CLIENTES_ADMIN=r.clientes||[];renderClientesAdmin(CLIENTES_ADMIN);
-  }).withFailureHandler(function(){ $("listaClientesAdmin").textContent="";$("eListaAdmin").textContent="Error al consultar clientes."; }).listarClientesAdmin(tokenAdmin);
-}
-function renderClientesAdmin(lista){
-  if(!lista.length){$("listaClientesAdmin").innerHTML="<p>No hay clientes registrados.</p>";return;}
-  $("listaClientesAdmin").innerHTML=lista.map(function(c){return '<button class="sec cli" data-id="'+esc(c.id)+'" onclick="abrirClienteAdmin(this.dataset.id)"><span class="cod">'+esc(c.id)+'</span><b>'+esc(c.nombre)+'</b></button>';}).join("");
-}
-function filtrarClientesAdmin(){
-  var q=$("buscarAdmin").value.toLowerCase().trim();
-  renderClientesAdmin(CLIENTES_ADMIN.filter(function(c){return (c.nombre+" "+c.id).toLowerCase().indexOf(q)>=0;}));
-}
-function abrirClienteAdmin(id){
-  $("eListaAdmin").textContent="";$("volverAdmin").classList.remove("hidden");
-  $("se").textContent="";$("sg").textContent="";
-  ver("c");cargando();
-  function volver(msg){clearInterval(tl);$("volverAdmin").classList.add("hidden");ver("adminPanel");$("eListaAdmin").textContent=msg}
-  GS().withSuccessHandler(function(r){
-    if(!r.ok){if(r.expirada){salir("Tu sesión administrativa venció. Ingresa de nuevo.");return}volver(r.error||"No se pudo abrir el cliente.");return}
-    token=r.token;EXP=r.exp;AB={};
-    sset(HORAS_SESION>0?{t:tokenAdmin,x:EXP,admin:true}:null);
-    if(r.datos)mostrar(r.datos);else cargar();
-  }).withFailureHandler(function(){volver("Error al abrir el cliente.")}).seleccionarClienteAdmin(tokenAdmin,id);
-}
-function volverPanelAdmin(){clearInterval(tl);token=tokenAdmin;AB={};$("volverAdmin").classList.add("hidden");cargarClientesAdmin();}
-
 function salir(msg){
-  sset(null);token="";tokenAdmin="";challengeAdmin="";HORAS_SESION=0;AB={};$("volverAdmin").classList.add("hidden");clearInterval(tl);clearInterval(tm);$("cd").value="";$("lista").innerHTML="";$("nota").textContent="";$("se").textContent="";$("sg").textContent="";$("rsm").classList.add("hidden");
+  sset(null);token="";HORAS_SESION=0;AB={};clearInterval(tl);clearInterval(tm);$("cd").value="";$("lista").innerHTML="";$("nota").textContent="";$("se").textContent="";$("sg").textContent="";$("rsm").classList.add("hidden");
   $("e1").textContent=msg||"";ver("a");
 }
 
@@ -376,7 +303,6 @@ function mostrar(r){
       $("lista").innerHTML='<div class="card"><p>'+esc(r.error||"Error")+'</p></div>';return;
     }
     var sa=saludo(r.nombre);$("se").textContent=sa[1];$("sg").textContent=sa[0];
-    WA=String(r.whatsapp||"").replace(/\D/g,"");
     $("rsm").classList.toggle("hidden",!r.prestamos.length);
     if(!r.prestamos.length){
       var cap=num(r.capitalMaximo),capital=cap===null?"Por consultar":fmt({v:r.capitalMaximo,t:"dinero"});
@@ -497,12 +423,12 @@ function copiar(i,b){
 function cerrar(){$("mo").classList.add("hidden");document.body.classList.remove("lock")}
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape")cerrar();
-  if(e.key==="Enter"){if(!$("a").classList.contains("hidden"))pedir();else if(!$("b").classList.contains("hidden")&&!$("b2").disabled)verificar();else if(!$("claveAdmin").classList.contains("hidden"))validarClaveAdmin()}
+  if(e.key==="Enter"){if(!$("a").classList.contains("hidden"))pedir();else if(!$("b").classList.contains("hidden")&&!$("b2").disabled)verificar()}
 });
-resetOjo();
+// Se eliminó resetOjo(): pertenecía al acceso administrativo retirado.
 (function(){
   var s=sget();
-  if(s&&s.t&&s.x>Date.now()){token=s.t;EXP=s.x;if(s.admin){tokenAdmin=s.t;cargarClientesAdmin()}else{ver("c");cargar()}}else{sset(null);ver("a")}
+  if(s&&s.t&&s.x>Date.now()){token=s.t;EXP=s.x;ver("c");cargar()}else{sset(null);ver("a")}
 })();
 </script>
 </body>
